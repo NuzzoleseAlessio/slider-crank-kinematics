@@ -1,0 +1,101 @@
+\documentclass[12pt, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+
+\title{\textbf{Kinematic analysis and simulation of a slider-crank mechanism}}
+\author{Nuzzolese Alessio}
+\date{}
+
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document outlines the kinematic analysis of a centered slider-crank mechanism. The ultimate goal of the project is the development of a MATLAB script for the dynamic simulation of the piston's position, velocity, and acceleration. This report derives the exact geometric closure equations and the analytical derivatives governing the system's motion.
+\end{abstract}
+
+\section{Geometric Model and Constraints}
+Consider a horizontal slider-crank mechanism. The origin of the reference system is fixed at the center of rotation of the crankshaft. The following parameters are defined:
+\begin{itemize}
+    \item $L_1$: Crank length.
+    \item $L_2$: Connecting rod length.
+    \item $\alpha$: Crank angle with respect to the horizontal axis.
+    \item $\beta$: Connecting rod angle with respect to the horizontal axis.
+    \item $x_C$: Horizontal coordinate of the piston pin.
+\end{itemize}
+
+The \textbf{crank-to-conrod ratio} (characteristic ratio) $\lambda$ is defined as the dimensionless ratio between the crank and the connecting rod:
+\begin{equation}
+    \lambda = \frac{L_1}{L_2}
+    \label{eq:lambda}
+\end{equation}
+
+\subsection{Closure Equations}
+Projecting the linkages onto the horizontal $x$-axis, the piston position $x_C$ is given by the sum of the projections:
+\begin{equation}
+    x_C = L_1 \cos\alpha + L_2 \cos\beta
+    \label{eq:pos_x}
+\end{equation}
+
+Imposing the geometric constraint on the vertical $y$-axis (the height of the crankpin must be the same whether calculated from the crank or the conrod), we obtain:
+\begin{equation}
+    L_1 \sin\alpha = L_2 \sin\beta \quad \implies \quad \sin\beta = \frac{L_1}{L_2}\sin\alpha = \lambda \sin\alpha
+    \label{eq:vincolo_y}
+\end{equation}
+
+\subsection{Kinematic Equation of Displacement}
+Using the fundamental trigonometric identity and the result from Equation \ref{eq:vincolo_y}, the cosine of the connecting rod angle can be expressed as:
+\begin{equation}
+    \cos\beta = \sqrt{1 - \sin^2\beta} = \sqrt{1 - \lambda^2 \sin^2\alpha}
+    \label{eq:cos_beta}
+\end{equation}
+
+Substituting Equation \ref{eq:cos_beta} into Equation \ref{eq:pos_x} yields the exact kinematic equation of the piston as a function of the crank angle $\alpha$:
+\begin{equation}
+    x_C(\alpha) = L_1 \cos\alpha + L_2 \sqrt{1 - \lambda^2 \sin^2\alpha}
+    \label{eq:pos_finale}
+\end{equation}
+
+\section{Kinematic Analysis: Velocity Field}
+To determine the instantaneous piston velocity $v_C$, the displacement equation (Equation \ref{eq:pos_finale}) is differentiated with respect to time $t$. Since the position is a function of the crank angle $\alpha(t)$, the chain rule is applied:
+\begin{equation}
+    v_C = \frac{dx_C}{dt} = \frac{dx_C}{d\alpha} \cdot \frac{d\alpha}{dt}
+\end{equation}
+
+Assuming the crankshaft rotates with a constant angular velocity $\omega$ (rad/s), $\frac{d\alpha}{dt} = \omega$. Differentiating Equation \ref{eq:pos_finale} and simplifying the terms, the exact and compact equation for the piston velocity is obtained:
+\begin{equation}
+    v_C(\alpha) = -\omega L_1 \sin\alpha \left( 1 + \frac{\lambda \cos\alpha}{\sqrt{1 - \lambda^2 \sin^2\alpha}} \right)
+    \label{eq:vel_finale}
+\end{equation}
+
+\section{Kinematic Analysis: Acceleration Field}
+The piston acceleration $a_C$ is the fundamental parameter for determining dynamic inertial loads. It is defined as the time derivative of the velocity. Applying the product and quotient rules to Equation \ref{eq:vel_finale}:
+\begin{equation}
+    a_C(\alpha) = \frac{dv_C}{dt} = -\omega^2 L_1 \left( \cos\alpha + \frac{\lambda (\cos 2\alpha + \lambda^2 \sin^4\alpha)}{(1 - \lambda^2 \sin^2\alpha)^{3/2}} \right)
+\end{equation}
+
+\subsection{Considerations on Dead Centers}
+Analyzing the acceleration at the critical points of the cycle highlights the kinematic asymmetry induced by the finite length of the connecting rod:
+\begin{itemize}
+    \item At \textbf{Top Dead Center (TDC)} ($\alpha = 0$): $a_{C,max} = -\omega^2 L_1 (1 + \lambda)$
+    \item At \textbf{Bottom Dead Center (BDC)} ($\alpha = \pi$): $a_{C,min} = \omega^2 L_1 (1 - \lambda)$
+\end{itemize}
+This difference in magnitude is the primary cause of second-order alternating inertial forces in internal combustion engines.
+
+\subsection{Engineering Approximation}
+For practical engineering purposes, assuming $\lambda \ll 1$, the second-order Taylor series approximation is commonly used:
+\begin{equation}
+    a_C(\alpha) \approx -\omega^2 L_1 (\cos\alpha + \lambda \cos 2\alpha)
+\end{equation}
+
+
+\section{Conclusions}
+The developed MATLAB simulator mapped the entire kinematic field of the slider-crank mechanism. The computational results successfully validate the analytical derivations, providing a robust foundation for future dynamic analyses, including the integration of gas pressure forces and bearing load evaluations.
+
+\end{document}
