@@ -1,4 +1,4 @@
-# Slider-Crank Mechanism Kinematic Simulator ⚙️
+# Slider-Crank Mechanism Kinematic Simulator 
 
 ## Overview
 This repository contains a complete kinematic analysis and a real-time MATLAB simulator for a slider-crank mechanism (internal combustion engine piston kinematics). It evaluates exact analytical models for position, velocity, and acceleration, demonstrating the kinematic asymmetry caused by the connecting rod's finite length.
